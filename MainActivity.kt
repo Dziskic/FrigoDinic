@@ -1,5 +1,5 @@
 
-package com.mojafirma.app
+package com.FrigoDinic.com
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity

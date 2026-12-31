@@ -26,7 +26,17 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Assemble debug APK
-        run: ./gradlew assembleDebug --stacktrace
+        run: |
+          if [ -x "./gradlew" ]; then
+            ./gradlew assembleDebug --stacktrace
+          else
+            gradle wrapper --gradle-version 8.11.1 --distribution-type bin || true
+            if [ -x "./gradlew" ]; then
+              ./gradlew assembleDebug --stacktrace
+            else
+              gradle assembleDebug --stacktrace
+            fi
+          fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4

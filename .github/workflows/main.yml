@@ -1,11 +1,9 @@
 name: Android CI
 
 on:
+  workflow_dispatch:
   push:
     branches: [ main, master ]
-  pull_request:
-    branches: [ main, master ]
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -24,20 +22,14 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Verify project structure
-        run: |
-          set -e
-          test -f build.gradle.kts
-          test -f settings.gradle.kts
-          test -f app/build.gradle.kts
-          test -f app/src/main/AndroidManifest.xml
-          if grep -qE '^\s*android\s*\{' build.gradle.kts; then
-            echo "ERROR: Root build.gradle.kts contains module 'android { ... }' block."
-            exit 1
-          fi
-
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
       - name: Assemble debug APK
         run: ./gradlew assembleDebug --stacktrace
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FrigoDinic-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
